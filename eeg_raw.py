@@ -1,24 +1,33 @@
-"""Example: load `chb01_15.edf`, extract EEG bands """
+"""Example: load `chb01_15.edf` and expose the Raw object."""
 
-
+from pathlib import Path
 import os
-import numpy as np
-from eeg_pipeline import load_edf, extract_all_bands, compute_band_power
+
+from eeg_pipeline import load_edf
 
 
-EDF_FILE = "dataset/chb01_15.edf"
+EDF_CANDIDATES = [
+    Path("chb01_15.edf"),
+    Path("dataset/chb01_15.edf"),
+]
 
 
 def ext_raw():
-    if not os.path.exists(EDF_FILE):
-        print(f"EDF file not found: {EDF_FILE}")
-        return
+    """Load the EEG EDF file and return the MNE Raw object."""
+    for candidate in EDF_CANDIDATES:
+        if candidate.exists():
+            edf_path = candidate
+            break
+    else:
+        print("EDF file not found. Checked: chb01_15.edf and dataset/chb01_15.edf")
+        return None
 
-    print(f"Loading {EDF_FILE} ...")
-    raw = load_edf(EDF_FILE)
+    print(f"Loading {edf_path} ...")
+    raw = load_edf(str(edf_path))
     print(raw)
     print(raw.info)
+    return raw
 
-    return raw  
 
-ext_raw()
+if __name__ == "__main__":
+    ext_raw()
